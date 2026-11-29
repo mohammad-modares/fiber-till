@@ -47,6 +47,33 @@ chain was verified:
 - The `fiber-checkout` `FiberRpcClient` (the exact code the React component
   uses) was run against proxy → node: invoice created, status polled `Open`
 
+## Verified live: real testnet payment SETTLED (29 Nov 2026, 17:11–17:12 UTC)
+
+Two local `fnn` v0.10.1 testnet nodes (seller + payer) were funded from the
+Pudge faucet (10,000 testnet CKB each, tx
+`0x709c06ca28e3b55c468cb2d008e5b46227c2c55e5f13d0810ae8635022442478`,
+committed), peered directly, and opened a channel funded with 1,000 CKB
+(900 CKB spendable + 100 CKB reserve — the node's fixed reserve, which is why
+a 100 CKB funding attempt left 0 spendable and was abandoned). Channel
+`0x53826cf685219ef2a4986fb3dee71a129523cf48730c3894a5bd15f6e6e7b0f2`,
+funding outpoint
+`0x8ba1631c14e29e3956b439e6b2f617deb1f723fab2df4df2e9641f4b13437bfd00000000`,
+state `ChannelReady` on both nodes.
+
+Then, through the exact path the app uses (`FiberRpcClient` → `server/proxy.mjs`
+→ seller node), a 1 CKB invoice was created and paid from the payer node:
+
+- Invoice: `fibt1000000001p654d226qhzgfw0pnm6vkmpw0p79dm2r7h8dw0qhac796rj6azw2ppxtmwte2vgtyrhy5cnfnh6sfjlug26cmv6katnzln9t372a662fxj696fzcthe3zxnz3h2zvy5hcpvwscwdj4wjfzrhuqspsqxhrm8e9ldnfs4ftdmuw3qzjxme6cydxjcvzcluwjl9cxuze6ql7wq9htg2fcecx9fn50lhgkdprasr0xmxdcrdvwx0vqnlvaunqk4j5plkshye64l5rh7jlfjqkt34xvdcak86dtvsm34lj3v4ya4lwepunda86756mcglc8xrs7drp8xdz8p7aneprlxkcctrprf772nhhga8ankmyyr98ykjmpnunycpzagxsu`
+- Payment hash: `0x4ae3723d1fa21ae2fe9444160b6f0fa092ba4214baa6c1b0d2bd295a166c7e6d`
+- `get_invoice` status: `Open` → `Paid` in ~2 seconds; payer payment record:
+  status `Success`, fee `0x0` (direct channel, no routing fee)
+- Balances after settlement: seller 0 → **1.0 CKB**, payer 900 → **899.0 CKB**
+
+Full evidence: `~/workspace/hackathons/fiber/nodes/settlement-evidence.json`.
+**Still true:** the hosted GitHub Pages demo runs in demo mode (no node
+attached to static hosting) — live settlement needs a node + proxy on a server
+(VPS), which is not set up yet.
+
 ## Run it locally
 
 ```bash
