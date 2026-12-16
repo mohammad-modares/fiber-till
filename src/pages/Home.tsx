@@ -40,7 +40,25 @@ export function Home() {
           <p className="demo-note">
             This hosted demo runs in <strong>demo mode</strong>: payments are
             simulated in your browser and clearly labelled. Connect a Fiber node
-            in the dashboard to take real testnet payments.
+            in the dashboard to take real testnet payments.{' '}
+            <strong>Judges:</strong> watch a real 5 CKB testnet payment settle
+            Open → Paid in the{' '}
+            <a
+              href="https://youtu.be/kX6uppH3Qs8"
+              target="_blank"
+              rel="noreferrer"
+            >
+              78-second demo video
+            </a>
+            , then see the settled-payment evidence and local run steps in the{' '}
+            <a
+              href="https://github.com/mohammad-modares/fiber-till#whats-real-vs-simulated--read-this-first"
+              target="_blank"
+              rel="noreferrer"
+            >
+              README
+            </a>
+            .
           </p>
         )}
       </section>
@@ -95,6 +113,22 @@ export function Home() {
             <strong>Simulated in this hosted demo:</strong> the payment itself,
             because no Fiber node is connected here. Every simulated payment is
             labelled &ldquo;demo&rdquo; in the UI and in the order record.
+          </li>
+          <li>
+            <strong>Real testnet path:</strong> the{' '}
+            <a
+              href="https://youtu.be/kX6uppH3Qs8"
+              target="_blank"
+              rel="noreferrer"
+            >
+              demo video
+            </a>{' '}
+            shows a live 5 CKB testnet invoice going Open → Paid with receipt
+            and dashboard. To reproduce it, run the app locally, start the thin
+            proxy in front of a testnet <code>fnn</code> node, and paste the
+            proxy URL in Dashboard → Fiber node connection — checkout then
+            creates a real <code>fibt…</code> invoice instead of simulating
+            one. Exact commands and payment evidence are in the README.
           </li>
           <li>
             <strong>Not built (roadmap):</strong> fiat off-ramp/payouts,

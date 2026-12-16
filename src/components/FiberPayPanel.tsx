@@ -99,7 +99,16 @@ export function FiberPayPanel({ link, onPaid, onExpired }: FiberPayPanelProps) {
           <span>
             No Fiber node is connected to this demo, so this checkout simulates
             a payment in your browser. No real funds move. Connect a Fiber node
-            in the Dashboard to take real testnet payments.
+            in the Dashboard to take real testnet payments, or watch a real
+            5 CKB testnet payment settle in the{' '}
+            <a
+              href="https://youtu.be/kX6uppH3Qs8"
+              target="_blank"
+              rel="noreferrer"
+            >
+              demo video
+            </a>
+            .
           </span>
         </div>
         <div className="pay-grid">

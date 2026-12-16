@@ -8,6 +8,15 @@
 > the RUSD stablecoin over Fiber Network, track orders on a simple dashboard.
 
 **Live demo:** https://mohammad-modares.github.io/fiber-till/
+**Demo video (real 5 CKB testnet payment, Open → Paid, 78s):**
+https://youtu.be/kX6uppH3Qs8
+
+> **Judges — 60-second path:** the hosted demo simulates the payment (no
+> node is attached to static hosting, and every simulated payment is
+> labelled). The video above shows the same checkout settling a real
+> testnet invoice. Evidence is under "Verified live" below; to reproduce,
+> follow "Real testnet payments" under "Run it locally" and paste your
+> proxy URL in Dashboard → Fiber node connection.
 **Registration:** complete on CKBoost (100 pts) · **Submission:** via the form
 to be shared in the Nervos Talk thread, by 18 Dec 2026 23:59 UTC (19 Dec 03:29 Tehran)
 
