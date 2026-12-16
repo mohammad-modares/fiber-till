@@ -11,11 +11,8 @@ import {
   setNodeUrl,
 } from '../lib/store'
 import { isDemoMode, testNodeConnection } from '../lib/fiber'
+import { payPath, payUrl } from '../lib/share'
 import { formatPrice, type Order, type PaymentLink } from '../lib/types'
-
-function payUrl(id: string): string {
-  return `${window.location.origin}${window.location.pathname}#/pay/${id}`
-}
 
 function ordersToCsv(orders: Order[]): string {
   const header = 'order_id,created_at,link_name,amount,asset,status,paid_at,payment_hash,demo'
@@ -195,10 +192,10 @@ export function Dashboard() {
                 return (
                   <tr key={link.id}>
                     <td>
-                      <Link to={`/pay/${link.id}`}>{link.name}</Link>
+                      <Link to={payPath(link)}>{link.name}</Link>
                       {showQrId === link.id && (
                         <div className="qr-box small-qr">
-                          <QRCodeSVG value={payUrl(link.id)} size={140} bgColor="#ffffff" fgColor="#0b0f0e" />
+                          <QRCodeSVG value={payUrl(link)} size={140} bgColor="#ffffff" fgColor="#0b0f0e" />
                         </div>
                       )}
                     </td>
@@ -211,7 +208,7 @@ export function Dashboard() {
                     </td>
                     <td>{link.active ? 'Active' : 'Paused'}</td>
                     <td className="actions">
-                      <button className="btn tiny" onClick={() => copy(link.id, payUrl(link.id))}>
+                      <button className="btn tiny" onClick={() => copy(link.id, payUrl(link))}>
                         {copiedId === link.id ? 'Copied ✓' : 'Copy link'}
                       </button>
                       <button

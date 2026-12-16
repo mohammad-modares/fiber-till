@@ -3,6 +3,7 @@ import { QRCodeSVG } from 'qrcode.react'
 import { FiberCheckout } from 'fiber-checkout'
 import { amountToHex, configuredNodeUrl, isDemoMode } from '../lib/fiber'
 import { newId, saveOrder } from '../lib/store'
+import { payUrl } from '../lib/share'
 import type { Asset, Order, PaymentLink } from '../lib/types'
 import { formatPrice } from '../lib/types'
 
@@ -91,7 +92,6 @@ export function FiberPayPanel({ link, onPaid, onExpired }: FiberPayPanelProps) {
   }
 
   if (demo) {
-    const payUrl = `${window.location.origin}${window.location.pathname}#/pay/${link.id}`
     return (
       <div className="pay-panel">
         <div className="demo-banner">
@@ -104,7 +104,7 @@ export function FiberPayPanel({ link, onPaid, onExpired }: FiberPayPanelProps) {
         </div>
         <div className="pay-grid">
           <div className="qr-box">
-            <QRCodeSVG value={payUrl} size={220} bgColor="#ffffff" fgColor="#0b0f0e" />
+            <QRCodeSVG value={payUrl(link)} size={220} bgColor="#ffffff" fgColor="#0b0f0e" />
             <p className="muted small">Scan to open this payment link</p>
           </div>
           <div className="pay-details">

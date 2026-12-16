@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { payPath } from '../lib/share'
 import { getLinks, seedDemoData } from '../lib/store'
 import { isDemoMode } from '../lib/fiber'
 import { formatPrice } from '../lib/types'
@@ -70,7 +71,7 @@ export function Home() {
         </p>
         <div className="link-cards">
           {links.map((link) => (
-            <Link key={link.id} className="link-card" to={`/pay/${link.id}`}>
+            <Link key={link.id} className="link-card" to={payPath(link)}>
               <h3>{link.name}</h3>
               <p className="muted">{link.description}</p>
               <p className="price">{formatPrice(link.price, link.asset)}</p>

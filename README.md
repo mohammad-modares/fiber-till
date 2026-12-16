@@ -130,7 +130,7 @@ runs in demo mode (no node attached) — see the table above.
 - `server/proxy.mjs` — dependency-free Node proxy (allowlist: `new_invoice`, `get_invoice`)
 - `server/ckb-relay.mjs` — localhost JSON-RPC relay for proxy-only environments
 - `fnn` v0.10.1 (Fiber Network Node, Rust binary — run, not coded) on CKB testnet
-- Data (links/orders) is stored in the browser's localStorage in this demo build
+- Payment links are shareable: the product/price payload is encoded in the URL itself (`?d=` base64url), so a checkout opens in any fresh browser with no seller localStorage (fixed 16 Dec after tester feedback). Orders/dashboard data still live in the browser's localStorage in this demo build
 
 ## Roadmap
 

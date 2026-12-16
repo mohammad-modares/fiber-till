@@ -1,19 +1,31 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { FiberPayPanel } from '../components/FiberPayPanel'
-import { getLink } from '../lib/store'
+import { getLink, saveLink, setNodeUrl } from '../lib/store'
+import { decodeLink } from '../lib/share'
 import { formatPrice, type PaymentLink } from '../lib/types'
 
 export function Checkout() {
   const { id } = useParams<{ id: string }>()
+  const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const [link, setLink] = useState<PaymentLink | null | undefined>(undefined)
   const [expired, setExpired] = useState(false)
 
   useEffect(() => {
     if (!id) return
+    // Shareable links carry the full payload in ?d= so a fresh browser
+    // renders the checkout without the seller's localStorage.
+    const decoded = decodeLink(searchParams.get('d'))
+    if (decoded && decoded.link.id === id) {
+      saveLink(decoded.link)
+      if (decoded.nodeUrl) setNodeUrl(decoded.nodeUrl)
+      setLink(decoded.link)
+      return
+    }
+    // Backward compat: pre-shareable links resolve from local storage.
     setLink(getLink(id) ?? null)
-  }, [id])
+  }, [id, searchParams])
 
   if (link === undefined) return <p className="muted">Loading checkout…</p>
 
@@ -22,9 +34,10 @@ export function Checkout() {
       <div className="narrow">
         <h1>Link not found</h1>
         <p className="muted">
-          This payment link doesn&apos;t exist in this browser. Links are stored
-          locally in the seller&apos;s browser in this demo — open the link from
-          the device that created it, or ask the seller for a fresh link.
+          This payment link doesn&apos;t exist in this browser. Older links
+          only lived in the seller&apos;s browser — ask the seller to re-share
+          the link (new links carry their details in the URL and open
+          anywhere), or create your own.
         </p>
         <Link className="btn primary" to="/create">
           Create your own link →

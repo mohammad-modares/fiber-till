@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { QRCodeSVG } from 'qrcode.react'
 import { newId, saveLink } from '../lib/store'
+import { payPath, payUrl } from '../lib/share'
 import type { Asset, PaymentLink } from '../lib/types'
 
 export function CreateLink() {
@@ -37,9 +38,6 @@ export function CreateLink() {
     setError('')
   }
 
-  const payUrl = (id: string) =>
-    `${window.location.origin}${window.location.pathname}#/pay/${id}`
-
   const copyLink = async (url: string) => {
     try {
       await navigator.clipboard.writeText(url)
@@ -55,8 +53,9 @@ export function CreateLink() {
       <div className="narrow">
         <h1>Your payment link is live</h1>
         <p className="muted">
-          Share this link anywhere. Buyers open it, pay over Fiber, and the
-          order lands on your dashboard.
+          Share this link anywhere — it carries the product and price in the
+          URL itself, so it opens in any browser. Buyers pay over Fiber, and
+          the order lands on your dashboard.
         </p>
         <div className="card">
           <h3>{created.name}</h3>
@@ -65,14 +64,14 @@ export function CreateLink() {
           </p>
           {created.description && <p className="muted">{created.description}</p>}
           <div className="qr-box" style={{ margin: '16px auto' }}>
-            <QRCodeSVG value={payUrl(created.id)} size={200} bgColor="#ffffff" fgColor="#0b0f0e" />
+            <QRCodeSVG value={payUrl(created)} size={200} bgColor="#ffffff" fgColor="#0b0f0e" />
           </div>
-          <p className="mono small break">{payUrl(created.id)}</p>
+          <p className="mono small break">{payUrl(created)}</p>
           <div className="cta-row">
-            <button className="btn primary" onClick={() => copyLink(payUrl(created.id))}>
+            <button className="btn primary" onClick={() => copyLink(payUrl(created))}>
               {copied ? 'Copied ✓' : 'Copy link'}
             </button>
-            <button className="btn" onClick={() => navigate(`/pay/${created.id}`)}>
+            <button className="btn" onClick={() => navigate(payPath(created))}>
               Open checkout →
             </button>
             <Link className="btn" to="/dashboard">
