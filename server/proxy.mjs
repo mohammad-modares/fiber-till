@@ -17,6 +17,7 @@
 // https://your-host/api/fiber-rpc.
 
 import http from 'node:http'
+import { verifySignedInvoice } from './signed-link.mjs'
 
 const PORT = Number(process.env.PORT ?? 8787)
 const NODE_URL = process.env.FIBER_NODE_URL ?? 'http://127.0.0.1:8227'
@@ -50,7 +51,8 @@ const server = http.createServer(async (req, res) => {
     return
   }
 
-  if (req.method !== 'POST' || req.url !== '/api/fiber-rpc') {
+  const requestUrl = new URL(req.url, 'http://localhost')
+  if (req.method !== 'POST' || requestUrl.pathname !== '/api/fiber-rpc') {
     json(res, 404, { error: 'Not found. POST /api/fiber-rpc only.' })
     return
   }
@@ -74,6 +76,14 @@ const server = http.createServer(async (req, res) => {
       error: { code: -32601, message: `Method not allowed: ${method}` },
     })
     return
+  }
+
+  if (method === 'new_invoice') {
+    const rejection = await verifySignedInvoice(requestUrl.searchParams.get('ft'), params)
+    if (rejection) {
+      json(res, 200, { jsonrpc: '2.0', id: id ?? null, error: { code: -32602, message: rejection } })
+      return
+    }
   }
 
   try {

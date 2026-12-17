@@ -136,10 +136,10 @@ runs in demo mode (no node attached) — see the table above.
 
 - React 19 + TypeScript + Vite · React Router (hash routing, for static hosting)
 - `fiber-checkout` 0.1.2 (+ `useFiberInvoice` / `useFiberPayment`, `ckbToShannonHex`)
-- `server/proxy.mjs` — dependency-free Node proxy (allowlist: `new_invoice`, `get_invoice`)
+- `server/proxy.mjs` — dependency-free Node proxy (allowlist: `new_invoice`, `get_invoice`; `new_invoice` additionally requires a valid seller-signed link matching the exact amount/asset)
 - `server/ckb-relay.mjs` — localhost JSON-RPC relay for proxy-only environments
 - `fnn` v0.10.1 (Fiber Network Node, Rust binary — run, not coded) on CKB testnet
-- Payment links are shareable: the product/price payload is encoded in the URL itself (`?d=` base64url), so a checkout opens in any fresh browser with no seller localStorage (fixed 16 Dec after tester feedback). Orders/dashboard data still live in the browser's localStorage in this demo build
+- Payment links are seller-signed and shareable: the seller browser keeps a non-extractable ECDSA P-256 private key in IndexedDB, the link id is bound to its public key, and product/price/asset/node URL in `?d=` are signed. Checkout rejects unsigned or edited payloads before creating an invoice; the updated proxy also verifies the signature and exact amount/asset before forwarding `new_invoice`. Legacy unsigned links must be recreated/re-shared. Orders/dashboard data still live in localStorage in this demo build
 
 ## Roadmap
 

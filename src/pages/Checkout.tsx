@@ -10,21 +10,33 @@ export function Checkout() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const [link, setLink] = useState<PaymentLink | null | undefined>(undefined)
+  const [signedPayload, setSignedPayload] = useState<string | null>(null)
+  const [invalidLink, setInvalidLink] = useState(false)
   const [expired, setExpired] = useState(false)
 
   useEffect(() => {
     if (!id) return
-    // Shareable links carry the full payload in ?d= so a fresh browser
-    // renders the checkout without the seller's localStorage.
-    const decoded = decodeLink(searchParams.get('d'))
-    if (decoded && decoded.link.id === id) {
-      saveLink(decoded.link)
-      if (decoded.nodeUrl) setNodeUrl(decoded.nodeUrl)
-      setLink(decoded.link)
-      return
-    }
-    // Backward compat: pre-shareable links resolve from local storage.
-    setLink(getLink(id) ?? null)
+    let cancelled = false
+    void (async () => {
+      const encoded = searchParams.get('d')
+      if (encoded) {
+        const decoded = await decodeLink(encoded)
+        if (cancelled) return
+        if (!decoded.ok || decoded.value.link.id !== id) {
+          setInvalidLink(true)
+          setLink(null)
+          return
+        }
+        saveLink(decoded.value.link)
+        if (decoded.value.nodeUrl) setNodeUrl(decoded.value.nodeUrl)
+        setSignedPayload(decoded.value.signedPayload)
+        setLink(decoded.value.link)
+        return
+      }
+      // Local/demo links only. A fresh buyer must use a seller-signed link.
+      setLink(getLink(id) ?? null)
+    })()
+    return () => { cancelled = true }
   }, [id, searchParams])
 
   if (link === undefined) return <p className="muted">Loading checkout…</p>
@@ -32,12 +44,11 @@ export function Checkout() {
   if (link === null) {
     return (
       <div className="narrow">
-        <h1>Link not found</h1>
+        <h1>{invalidLink ? 'Invalid or tampered payment link' : 'Link not found'}</h1>
         <p className="muted">
-          This payment link doesn&apos;t exist in this browser. Older links
-          only lived in the seller&apos;s browser — ask the seller to re-share
-          the link (new links carry their details in the URL and open
-          anywhere), or create your own.
+          {invalidLink
+            ? 'The seller signature check failed, so no invoice was created. Ask the seller to send the original signed link again.'
+            : "This payment link doesn't exist in this browser. Ask the seller to re-share a signed link, or create your own."}
         </p>
         <Link className="btn primary" to="/create">
           Create your own link →
@@ -86,6 +97,7 @@ export function Checkout() {
         </div>
       ) : (
         <FiberPayPanel
+          signedPayload={signedPayload}
           key={expired ? 'retry' : 'initial'}
           link={link}
           onPaid={({ order }) => navigate(`/receipt/${order.id}`)}

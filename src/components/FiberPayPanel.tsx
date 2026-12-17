@@ -3,7 +3,6 @@ import { QRCodeSVG } from 'qrcode.react'
 import { FiberCheckout } from 'fiber-checkout'
 import { amountToHex, configuredNodeUrl, isDemoMode } from '../lib/fiber'
 import { newId, saveOrder } from '../lib/store'
-import { payUrl } from '../lib/share'
 import type { Asset, Order, PaymentLink } from '../lib/types'
 import { formatPrice } from '../lib/types'
 
@@ -13,6 +12,7 @@ export type PayResult = {
 
 interface FiberPayPanelProps {
   link: PaymentLink
+  signedPayload: string | null
   /** Called once the payment reaches Paid (real or simulated). */
   onPaid: (result: PayResult) => void
   /** Called when the invoice expires before payment. */
@@ -30,7 +30,7 @@ interface FiberPayPanelProps {
  * invoice and a "Simulate payment" button. Nothing here touches a real
  * network or moves real funds — the order is stored with demo: true.
  */
-export function FiberPayPanel({ link, onPaid, onExpired }: FiberPayPanelProps) {
+export function FiberPayPanel({ link, signedPayload, onPaid, onExpired }: FiberPayPanelProps) {
   const demo = isDemoMode()
   const [order] = useState<Order>(() => ({
     id: newId('order'),
@@ -113,7 +113,7 @@ export function FiberPayPanel({ link, onPaid, onExpired }: FiberPayPanelProps) {
         </div>
         <div className="pay-grid">
           <div className="qr-box">
-            <QRCodeSVG value={payUrl(link)} size={220} bgColor="#ffffff" fgColor="#0b0f0e" />
+            <QRCodeSVG value={window.location.href} size={220} bgColor="#ffffff" fgColor="#0b0f0e" />
             <p className="muted small">Scan to open this payment link</p>
           </div>
           <div className="pay-details">
@@ -141,12 +141,22 @@ export function FiberPayPanel({ link, onPaid, onExpired }: FiberPayPanelProps) {
     )
   }
 
+  if (!signedPayload) {
+    return (
+      <div className="card">
+        <h3>Signed link required</h3>
+        <p className="muted">Live invoices are only created from a seller-signed payment link. Ask the seller to re-share the original signed link; no invoice was created.</p>
+      </div>
+    )
+  }
+
   // The node URL comes from the Dashboard settings (or VITE_FIBER_NODE_URL).
   // It should point at the thin proxy (server/proxy.mjs) in front of the
   // seller's fnn node; a direct localhost node URL also works for local dev.
-  const nodeUrl = configuredNodeUrl()
+  const baseNodeUrl = configuredNodeUrl()
+  const nodeUrl = `${baseNodeUrl}${baseNodeUrl.includes('?') ? '&' : '?'}ft=${encodeURIComponent(signedPayload)}`
   const directLocalRpc =
-    nodeUrl.startsWith('http://127.0.0.1') || nodeUrl.startsWith('http://localhost')
+    baseNodeUrl.startsWith('http://127.0.0.1') || baseNodeUrl.startsWith('http://localhost')
 
   return (
     <div className="pay-panel">

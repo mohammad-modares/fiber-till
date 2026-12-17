@@ -11,7 +11,7 @@ import {
   setNodeUrl,
 } from '../lib/store'
 import { isDemoMode, testNodeConnection } from '../lib/fiber'
-import { payPath, payUrl } from '../lib/share'
+import { payUrl } from '../lib/share'
 import { formatPrice, type Order, type PaymentLink } from '../lib/types'
 
 function ordersToCsv(orders: Order[]): string {
@@ -40,6 +40,7 @@ export function Dashboard() {
   const [testing, setTesting] = useState(false)
   const [copiedId, setCopiedId] = useState('')
   const [showQrId, setShowQrId] = useState('')
+  const [shareUrls, setShareUrls] = useState<Record<string, string>>({})
 
   const refresh = () => {
     setLinks(getLinks())
@@ -51,6 +52,14 @@ export function Dashboard() {
     refresh()
     setNodeInput(getNodeUrl())
   }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    void Promise.all(links.map(async (link) => {
+      try { return [link.id, await payUrl(link)] as const } catch { return [link.id, ''] as const }
+    })).then((entries) => { if (!cancelled) setShareUrls(Object.fromEntries(entries)) })
+    return () => { cancelled = true }
+  }, [links])
 
   const stats = useMemo(() => {
     const paid = orders.filter((o) => o.status === 'Paid')
@@ -192,10 +201,10 @@ export function Dashboard() {
                 return (
                   <tr key={link.id}>
                     <td>
-                      <Link to={payPath(link)}>{link.name}</Link>
+                      <Link to={`/pay/${link.id}`}>{link.name}</Link>
                       {showQrId === link.id && (
                         <div className="qr-box small-qr">
-                          <QRCodeSVG value={payUrl(link)} size={140} bgColor="#ffffff" fgColor="#0b0f0e" />
+                          <QRCodeSVG value={shareUrls[link.id] ?? window.location.href} size={140} bgColor="#ffffff" fgColor="#0b0f0e" />
                         </div>
                       )}
                     </td>
@@ -208,7 +217,7 @@ export function Dashboard() {
                     </td>
                     <td>{link.active ? 'Active' : 'Paused'}</td>
                     <td className="actions">
-                      <button className="btn tiny" onClick={() => copy(link.id, payUrl(link))}>
+                      <button className="btn tiny" disabled={!shareUrls[link.id]} title={shareUrls[link.id] ? '' : 'Legacy unsigned link — create a new signed link to share'} onClick={() => void copy(link.id, shareUrls[link.id])}>
                         {copiedId === link.id ? 'Copied ✓' : 'Copy link'}
                       </button>
                       <button

@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "server": "node server/proxy.mjs",
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist"
+    "deploy": "gh-pages -d dist",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "@nervosnetwork/fiber-js": "^0.7.1",
